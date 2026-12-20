@@ -13,3 +13,5 @@ python-dotenv
 requests_mock
 six
 StrEnum
+requests
+setuptools

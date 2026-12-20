@@ -35,12 +35,14 @@ Plugins
 -------
 
   * [AlertOps](plugins/alertops)
+  * [Amazon SNS](plugins/sns)
   * [AMQP](plugins/amqp)
   * [Cachet](plugins/cachet)
   * [DingTalk](plugins/dingtalk)
   * [Enhance](plugins/enhance)
   * [Forward](plugins/forward)
   * [GeoIP](plugins/geoip)
+  * [Google Cloud Pub/Sub](plugins/pubsub)
   * [InfluxDB](plugins/influxdb)
   * [Ip2Location.io](plugins/ip2locationio)
   * [Logstash](plugins/logstash)
@@ -52,17 +54,16 @@ Plugins
   * [OpsGenie](plugins/opsgenie)
   * [PagerDuty](plugins/pagerduty)
   * [Prometheus](plugins/prometheus)
-  * [Google Cloud Pub/Sub](plugins/pubsub)
   * [Pushover.net](plugins/pushover)
   * [Rocket.Chat](plugins/rocketchat)
   * [SIGNL4](plugins/signl4)
   * [Slack](plugins/slack)
-  * [Amazon SNS](plugins/sns)
   * [Syslog](plugins/syslog)
   * [Telegram](plugins/telegram)
   * [Timeout](plugins/timeout)
   * [Twilio SMS](plugins/twilio)
   * [Zabbix](plugins/zabbix)
+  * [Zammad](plugins/zammad)
 
 Webhooks
 --------
