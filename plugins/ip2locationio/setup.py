@@ -1,9 +1,9 @@
-from setuptools import setup, find_packages
+from setuptools import find_packages, setup
 
 version = '1.0.0'
 
 setup(
-    name="alerta-ip2locationio",
+    name='alerta-ip2locationio',
     version=version,
     description='Alerta plugin to query geolocation information from IP2Location.io API.',
     url='https://github.com/alerta/alerta-contrib',

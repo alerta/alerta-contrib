@@ -23,24 +23,30 @@ class IP2Locationio(PluginBase):
         if 'ip' in alert.attributes:
             ip_addr = alert.attributes['ip'].split(', ')[0]
             LOG.debug('IP2Location.io lookup for IP: %s', ip_addr)
-            url = '{}/?key={}&ip={}'.format(IP2LOCATIONIO_URL, IP2LOCATIONIO_ACCESS_KEY,
-                                               ip_addr)
         else:
             LOG.warning('IP address must be included as an alert attribute.')
             return alert
 
-        r = requests.get(
-            url, headers={'Content-type': 'application/json'}, timeout=2)
-        LOG.debug('Result: %s', r.text)
         try:
+            r = requests.get(IP2LOCATIONIO_URL, params={'key': IP2LOCATIONIO_ACCESS_KEY, 'ip': ip_addr},
+                             headers={'Content-type': 'application/json'}, timeout=2)
+            LOG.debug('Result: %s', r.text)
             r.raise_for_status()
             ip2locationio_result = r.json()
             if 'country' in ip2locationio_result and 'language' in ip2locationio_result['country']:
-                ip2locationio_result['country']['official_language'] = ip2locationio_result['country'].pop('language')
+                ip2locationio_result['country']['official_language'] = ip2locationio_result['country'].pop(
+                    'language')
             alert.attributes.update(ip2locationio_result=ip2locationio_result)
+        except requests.HTTPError as e:
+            LOG.error('IP2Location.io lookup failed: HTTP %s',
+                      e.response.status_code)
+            raise RuntimeError(
+                f'IP2Location.io lookup failed: HTTP {e.response.status_code}')
         except Exception as e:
-            LOG.error('IP2Location.io lookup failed: %s' % str(e))
-            raise RuntimeError('IP2Location.io lookup failed: %s' % str(e))
+            # requests exception messages include the request URL, which contains the API key
+            LOG.error('IP2Location.io lookup failed: %s', type(e).__name__)
+            raise RuntimeError(
+                f'IP2Location.io lookup failed: {type(e).__name__}')
 
         return alert
 

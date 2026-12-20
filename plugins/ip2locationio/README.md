@@ -32,7 +32,7 @@ configuration file and set plugin-specific variables either in the
 server configuration file or as environment variables. For example:
 
 ```python
-PLUGINS = ['reject', 'remote_ip', 'geoip']
+PLUGINS = ['reject', 'remote_ip', 'ip2locationio']
 IP2LOCATIONIO_ACCESS_KEY = 'YOUR_IP2LOCATIONIO_API_KEY'
 ```
 
