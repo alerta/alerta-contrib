@@ -54,6 +54,7 @@ Plugins
   * [Google Cloud Pub/Sub](plugins/pubsub)
   * [Pushover.net](plugins/pushover)
   * [Rocket.Chat](plugins/rocketchat)
+  * [SIGNL4](plugins/signl4)
   * [Slack](plugins/slack)
   * [Amazon SNS](plugins/sns)
   * [Syslog](plugins/syslog)
