@@ -12,6 +12,7 @@ import socket
 import sys
 import threading
 import time
+import traceback
 from configparser import RawConfigParser
 from email.header import Header
 from email.mime.multipart import MIMEMultipart
@@ -152,7 +153,6 @@ class FanoutConsumer(ConsumerMixin):
                     pass
                 message.ack()
             else:
-
                 on_hold[alertid] = (alert, time.time() + HOLD_TIME)
                 message.ack()
         else:
@@ -185,7 +185,6 @@ class MailSender(threading.Thread):
         keep_alive = 0
 
         while not self.should_stop:
-            LOG.debug("running mailsender loop")
             for alertid in list(on_hold.keys()):
                 try:
                     (alert, hold_time) = on_hold[alertid]
@@ -198,7 +197,8 @@ class MailSender(threading.Thread):
                     except KeyError:
                         continue
                 else:
-                    LOG.info(f"not sending {alert.get_id()} due to hold time (expires in {hold_time - time.time()} seconds)")
+                    LOG.debug('Holding alert %s for another %.0f seconds',
+                              alertid, hold_time - time.time())
 
             if keep_alive >= 10:
                 try:
@@ -252,17 +252,17 @@ class MailSender(threading.Thread):
                                     field['field'])
                         break
                     if self._rule_matches(field['regex'], value):
-                        LOG.debug("rule %r matches", field)
+                        LOG.debug('Rule field %r matches', field)
                         is_matching = True
                     else:
-                        LOG.debug("rule %r does not match", field)
+                        LOG.debug('Rule field %r does not match', field)
                         is_matching = False
                         break
                 if is_matching:
                     # Add up any new contacts
                     rule_contacts = [x.strip() for x in rule['contacts']]
                     new_contacts = [c for c in rule_contacts
-                                    if x.strip() not in contacts]
+                                    if c not in contacts]
 
                     exclude = rule.get('exclude', False)
                     if not exclude:
@@ -272,10 +272,9 @@ class MailSender(threading.Thread):
                             contacts.extend(new_contacts)
                     else:
                         LOG.info('Clearing initial list of contacts and'
-                                    ' adding for this rule only')
+                                 ' adding for this rule only')
                         del contacts[:]
                         contacts.extend(rule_contacts)
-                        break
 
         # Don't loose time (and try to send an email) if there is no contact...
         if not contacts:
@@ -527,12 +526,13 @@ def main():
     # Registering action for SIGTERM signal handling
     signal.signal(signal.SIGTERM, on_sigterm)
 
-    def re_raise(args):
-        import traceback
-        traceback.print_exception(args.exc_value, tb=args.exc_traceback)
-        sys.exit(1)
+    def exit_on_thread_error(args):
+        traceback.print_exception(
+            args.exc_type, args.exc_value, args.exc_traceback)
+        sys.stderr.flush()
+        os._exit(1)
 
-    threading.excepthook = re_raise
+    threading.excepthook = exit_on_thread_error
 
     try:
         mailer = MailSender()
