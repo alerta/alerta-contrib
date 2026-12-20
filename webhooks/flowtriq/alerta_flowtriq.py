@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import html
 import os
 from datetime import datetime
 from typing import Any, Dict
@@ -33,17 +34,17 @@ class FlowtriqWebhook(WebhookBase):
     See https://flowtriq.com/docs?section=webhooks
     """
 
-    def incoming(self, query_string, payload):
+    def incoming(self, path, query_string, payload):
 
         # Verify HMAC-SHA256 signature if a secret is configured
         secret = os.environ.get('FLOWTRIQ_WEBHOOK_SECRET')
         if secret:
             signature = request.headers.get('X-Flowtriq-Signature', '')
-            body = request.get_data(as_text=True)
+            body = request.get_data()
             expected = 'sha256=' + hmac.new(
-                secret.encode(), body.encode(), hashlib.sha256
+                secret.encode(), body, hashlib.sha256
             ).hexdigest()
-            if not hmac.compare_digest(expected, signature):
+            if not hmac.compare_digest(expected.encode(), signature.encode()):
                 raise RejectException('Invalid Flowtriq webhook signature')
 
         # Handle test events
@@ -103,7 +104,7 @@ class FlowtriqWebhook(WebhookBase):
                     peak_pps_fmt,
                     peak_bps_fmt,
                     source_count
-                )
+            )
 
         # Build value string
         value = '{} pps / {} bps'.format(peak_pps_fmt, peak_bps_fmt)
@@ -128,9 +129,9 @@ class FlowtriqWebhook(WebhookBase):
             'sourceIpCount': source_count,
         }
 
-        if incident.get('dashboard_url'):
+        if str(incident.get('dashboard_url')).startswith(('https://', 'http://')):
             attributes['moreInfo'] = '<a href="{}" target="_blank">Flowtriq Dashboard</a>'.format(
-                incident['dashboard_url'])
+                html.escape(str(incident['dashboard_url'])))
 
         if incident.get('ai_summary'):
             attributes['aiSummary'] = incident['ai_summary']
@@ -153,7 +154,7 @@ class FlowtriqWebhook(WebhookBase):
         # Parse create_time
         create_time = None
         ts = payload.get('timestamp') or incident.get('started_at')
-        if ts:
+        if isinstance(ts, str):
             for fmt in ('%Y-%m-%dT%H:%M:%SZ', '%Y-%m-%dT%H:%M:%S.%fZ', '%Y-%m-%dT%H:%M:%S%z'):
                 try:
                     create_time = datetime.strptime(ts, fmt)

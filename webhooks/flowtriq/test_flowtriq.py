@@ -11,7 +11,8 @@ class FlowtriqWebhookTestCase(unittest.TestCase):
 
         test_config = {
             'TESTING': True,
-            'AUTH_REQUIRED': False
+            'AUTH_REQUIRED': False,
+            'ALLOWED_ENVIRONMENTS': ['Production', 'Development', 'Staging']
         }
         self.app = create_app(test_config)
         self.client = self.app.test_client()
