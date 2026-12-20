@@ -16,6 +16,8 @@ GEOIP_URL = os.environ.get('GEOIP_URL') or app.config.get(
 GEOIP_ACCESS_KEY = os.environ.get(
     'GEOIP_ACCESS_KEY') or app.config.get('GEOIP_ACCESS_KEY', None)
 
+INTERNETDATA_URL = 'https://api.internetdata.io'
+
 
 class GeoLocation(PluginBase):
 
@@ -24,7 +26,12 @@ class GeoLocation(PluginBase):
         ip_addr = alert.attributes['ip'].split(', ')[0]
         LOG.debug('GeoIP lookup for IP: %s', ip_addr)
 
-        if 'ip' in alert.attributes:
+        headers = {'Content-type': 'application/json'}
+        if 'ip' in alert.attributes and GEOIP_URL.rstrip('/') == INTERNETDATA_URL:
+            url = '{}/{}'.format(INTERNETDATA_URL, ip_addr)
+            if GEOIP_ACCESS_KEY:
+                headers['Authorization'] = 'Bearer {}'.format(GEOIP_ACCESS_KEY)
+        elif 'ip' in alert.attributes:
             url = '{}/{}?access_key={}'.format(GEOIP_URL,
                                                ip_addr, GEOIP_ACCESS_KEY)
         else:
@@ -32,13 +39,13 @@ class GeoLocation(PluginBase):
             raise RuntimeWarning(
                 'IP address must be included as an alert attribute.')
 
-        r = requests.get(
-            url, headers={'Content-type': 'application/json'}, timeout=2)
+        r = requests.get(url, headers=headers, timeout=2)
         try:
             geoip_lookup = r.json()
+            location = geoip_lookup['location']
             alert.attributes = {
                 'geoip': geoip_lookup,
-                'country': geoip_lookup['location'].get('country_flag_emoji')
+                'country': location.get('country_flag_emoji') or location.get('flag_emoji')
             }
         except Exception as e:
             LOG.error('GeoIP lookup failed: %s' % str(e))

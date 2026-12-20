@@ -96,6 +96,53 @@ GEOIP_URL = 'http://ip-api.com/json'
     }
 ```
 
+**InternetData Example**
+
+```python
+PLUGINS = ['reject','geoip']
+GEOIP_URL = 'https://api.internetdata.io'
+GEOIP_ACCESS_KEY = ''  # optional, sent as a bearer token when set
+```
+
+The `country` attribute is the country's flag emoji, as with ipstack.
+
+```json
+{
+    "alert": {
+        "attributes": {
+            "country": "🇬🇧",
+            "geoip": {
+                "asn": {
+                    "asn": 2856,
+                    "country": "GB",
+                    "domain": "bt.net",
+                    "name": "British Telecommunications Limited",
+                    "prefix": "86.128.0.0/12",
+                    "rpki_status": "valid"
+                },
+                "hostname": "host86-128-7-160.range86-128.btcentralplus.com",
+                "ip": "86.128.7.160",
+                "is_anycast": false,
+                "is_bogon": false,
+                "is_relay": false,
+                "is_tor": false,
+                "location": {
+                    "continent": "EU",
+                    "continent_name": "Europe",
+                    "country": "GB",
+                    "country_name": "United Kingdom",
+                    "currency_code": "GBP",
+                    "flag_emoji": "🇬🇧",
+                    "timezone": "Europe/London"
+                },
+                ...
+            }
+        }
+        ...
+      }
+    }
+```
+
 Troubleshooting
 ---------------
 
@@ -114,6 +161,7 @@ References
   * IP Geolocation: https://en.wikipedia.org/wiki/Geolocation
   * freegeoip.net: http://freegeoip.net/
   * ip-api.com: http://ip-api.com/docs/
+  * InternetData: https://docs.internetdata.io/api (terms: https://internetdata.io/terms, privacy: https://internetdata.io/privacy)
 
 License
 -------
