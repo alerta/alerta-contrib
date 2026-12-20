@@ -75,7 +75,7 @@ authentication.
 ```python
 PLUGINS = ['reject', 'zammad']
 ZAMMAD_CUSTOMER = 'alerta@alerta.io'
-ZAMMAD_TOKEN = '3tKTy9PsxkwsOshTTm1PqBi2r03QNbD4UmRX2EZ0lH-EVZqGDTdWM2-V_yOnCOSE'
+ZAMMAD_TOKEN = '<zammad_token>'
 DASHBOARD_URL = 'https://try.alerta.io'
 ZAMMAD_ENVIRONMENT = 'Production,Test'
 ```
