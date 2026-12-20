@@ -164,3 +164,56 @@ def test_rule_matches_string():
             regex.search.assert_called_with('regex', 'value1')
             assert mail_sender._rule_matches('regex', 'value2') is False
             regex.search.assert_called_with('regex', 'value2')
+
+
+CONTACTS_DATA = [
+    # non-exclude rule adds only contacts not already present
+    (['a@example.com'],
+     [{'name': 'add', 'fields': [{'field': 'resource', 'regex': 'web'}],
+       'contacts': [' a@example.com', 'b@example.com']}],
+     ['a@example.com', 'b@example.com']),
+    # exclude rule replaces the list, even with a contact already present
+    (['a@example.com', 'b@example.com'],
+     [{'name': 'only-a', 'fields': [{'field': 'resource', 'regex': 'web'}],
+       'contacts': ['a@example.com'], 'exclude': True}],
+     ['a@example.com']),
+    # rules after an exclude rule are still evaluated
+    (['a@example.com'],
+     [{'name': 'only-b', 'fields': [{'field': 'resource', 'regex': 'web'}],
+       'contacts': ['b@example.com'], 'exclude': True},
+      {'name': 'add-c', 'fields': [{'field': 'resource', 'regex': 'web'}],
+       'contacts': ['c@example.com']}],
+     ['b@example.com', 'c@example.com']),
+]
+
+
+@pytest.mark.parametrize('mail_to, input_rules, expected_contacts',
+                         CONTACTS_DATA)
+def test_rules_contacts(mail_to, input_rules, expected_contacts):
+    '''
+    Test that matching rules extend or replace the initial contacts
+    '''
+    with patch.dict(mailer.OPTIONS, mailer.DEFAULT_OPTIONS):
+        mailer.OPTIONS['mail_to'] = mail_to
+        mailer.OPTIONS['group_rules'] = input_rules
+        mail_sender = mailer.MailSender()
+        with patch.object(mail_sender, '_send_email_message'):
+            alert = Alert.parse({'resource': 'web01', 'event': 'down'})
+            _, emailed_contacts = mail_sender.send_email(alert)
+            assert emailed_contacts == expected_contacts
+
+
+def test_rules_exclude_without_contacts():
+    '''
+    Test that an exclude rule with no contacts suppresses the email
+    '''
+    with patch.dict(mailer.OPTIONS, mailer.DEFAULT_OPTIONS):
+        mailer.OPTIONS['mail_to'] = ['a@example.com']
+        mailer.OPTIONS['group_rules'] = [
+            {'name': 'mute', 'fields': [{'field': 'resource', 'regex': 'web'}],
+             'contacts': [], 'exclude': True}]
+        mail_sender = mailer.MailSender()
+        with patch.object(mail_sender, '_send_email_message') as _sem:
+            alert = Alert.parse({'resource': 'web01', 'event': 'down'})
+            assert mail_sender.send_email(alert) is None
+            assert _sem.call_count == 0
