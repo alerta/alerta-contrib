@@ -88,6 +88,35 @@ Webhooks
   * [Stackdriver](https://github.com/alerta/alerta/blob/master/alerta/webhooks/stackdriver.py)
   * [Telegram](https://github.com/alerta/alerta/blob/master/alerta/webhooks/telegram.py)
 
+Adding your own plugin or webhook
+---------------------------------
+
+A plugin or webhook does not have to live in this repository to work with
+Alerta. Alerta finds them through Python entry points, so any installed
+package that declares one is picked up:
+
+  * **Package it yourself.** Give it its own repository with a `setup.py` or
+    `pyproject.toml` that declares an `alerta.plugins` or `alerta.webhooks`
+    entry point, then publish it to PyPI or install it straight from git.
+    You choose when to release and where to take issues.
+
+        # pyproject.toml
+        [project.entry-points."alerta.plugins"]
+        myplugin = "alerta_myplugin:MyPlugin"
+
+        $ pip install git+https://github.com/<you>/alerta-myplugin.git
+
+    Enable a plugin by adding its name to `PLUGINS` in `alertad.conf`. A
+    webhook needs no setting: once installed it is served at
+    `/webhooks/<name>`.
+
+  * **List it here.** Open a pull request that adds a link to your
+    repository in the lists above, as Kibana, Nagios and Riemann do.
+
+  * **Add it here.** Pull requests that add a plugin or webhook to this
+    repository are welcome too. Users install it from this repository's
+    master branch, so it is released whenever master changes.
+
 Tests
 -----
 
