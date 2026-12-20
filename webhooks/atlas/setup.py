@@ -1,9 +1,9 @@
-from setuptools import setup, find_packages
+from setuptools import find_packages, setup
 
 version = '0.0.1'
 
 setup(
-    name="alerta-atlas",
+    name='alerta-atlas',
     version=version,
     description='Alerta webhook for mongodb atlas',
     url='https://github.com/alerta/alerta-contrib',
