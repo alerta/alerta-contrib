@@ -17,7 +17,7 @@ setup(
     zip_safe=True,
     entry_points={
         'alerta.webhooks': [
-          'atlas = alerta_atlas:MongodbAtlasWebhook'
+            'atlas = alerta_atlas:MongodbAtlasWebhook'
         ]
     }
 )
