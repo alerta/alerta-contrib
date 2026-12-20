@@ -1,9 +1,9 @@
-from setuptools import setup, find_packages
+from setuptools import find_packages, setup
 
 version = '0.0.1'
 
 setup(
-    name="alerta-gcp",
+    name='alerta-gcp',
     version=version,
     description='Alerta webhook for GCP',
     url='https://github.com/alerta/alerta-contrib',
