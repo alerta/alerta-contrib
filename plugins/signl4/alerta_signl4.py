@@ -71,14 +71,17 @@ class Signl4(PluginBase):
             return False
 
         try:
-            response = requests.post(url, json=payload, timeout=3, allow_redirects=False)
+            response = requests.post(
+                url, json=payload, timeout=3, allow_redirects=False)
         except requests.RequestException as error:
             # Exception messages can contain the webhook URL and its secret.
-            LOG.warning('SIGNL4 request failed for alert %s (%s)', alert_id, type(error).__name__)
+            LOG.warning('SIGNL4 request failed for alert %s (%s)',
+                        alert_id, type(error).__name__)
             return False
 
         if 200 <= response.status_code < 300:
             return True
 
-        LOG.warning('SIGNL4 returned HTTP %s for alert %s', response.status_code, alert_id)
+        LOG.warning('SIGNL4 returned HTTP %s for alert %s',
+                    response.status_code, alert_id)
         return False

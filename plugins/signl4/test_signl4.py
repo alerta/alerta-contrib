@@ -3,7 +3,6 @@ from unittest.mock import patch
 
 import pytest
 import requests
-
 from alerta_signl4 import Signl4
 
 WEBHOOK_URL = 'https://connect.signl4.com/webhook/test-secret'
@@ -37,7 +36,8 @@ def webhook(monkeypatch):
 def test_page_once_across_duplicate_and_severity_upgrade(alert, webhook):
     plugin = Signl4()
 
-    assert plugin.post_receive(alert, config={'DASHBOARD_URL': 'https://alerta.example.com/'}) is alert
+    assert plugin.post_receive(
+        alert, config={'DASHBOARD_URL': 'https://alerta.example.com/'}) is alert
     webhook.assert_called_once_with(
         WEBHOOK_URL,
         json={
@@ -97,7 +97,8 @@ def test_recovery_resolves_same_alert_and_recurrence_pages_again(alert, webhook)
     assert plugin.post_receive(alert) is alert
 
     payloads = [call.kwargs['json'] for call in webhook.call_args_list]
-    assert [payload['X-S4-Status'] for payload in payloads] == ['new', 'resolved', 'new']
+    assert [payload['X-S4-Status']
+            for payload in payloads] == ['new', 'resolved', 'new']
     assert all(payload['X-S4-ExternalID'] == alert.id for payload in payloads)
 
 
