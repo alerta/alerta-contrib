@@ -31,6 +31,8 @@ pip install git+https://github.com/alerta/alerta-contrib.git#subdirectory=integr
 
 Make sure the `consul_alerta.py` script is accessible by consul-alerts and is executable.
 
+**Upgrading from 1.1.x:** the scripts were renamed from `consulalerta.py` and `consulheartbeat.py` to `consul_alerta.py` and `consul_heartbeat.py`, so update the consul-alerts notifier path (see below). The `consul-alerta` and `consul-heartbeat` commands keep their names.
+
 ## Configuration
 
 ### Environment Variables
