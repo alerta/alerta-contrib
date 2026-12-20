@@ -17,7 +17,8 @@ class FlowtriqWebhookTestCase(unittest.TestCase):
         self.app = create_app(test_config)
         self.client = self.app.test_client()
 
-        custom_webhooks.webhooks['flowtriq'] = alerta_flowtriq.FlowtriqWebhook()
+        custom_webhooks.webhooks['flowtriq'] = alerta_flowtriq.FlowtriqWebhook(
+        )
 
     def test_flowtriq_attack_start(self):
         """Test incoming DDoS attack start webhook."""

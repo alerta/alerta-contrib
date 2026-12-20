@@ -5,11 +5,10 @@ import os
 from datetime import datetime
 from typing import Any, Dict
 
-from flask import request
-
 from alerta.exceptions import RejectException
 from alerta.models.alert import Alert
 from alerta.webhooks import WebhookBase
+from flask import request
 
 JSON = Dict[str, Any]
 
@@ -57,7 +56,8 @@ class FlowtriqWebhook(WebhookBase):
                 service=['Flowtriq'],
                 group='DDoS',
                 value='test',
-                text=payload.get('description', 'Test notification from Flowtriq'),
+                text=payload.get(
+                    'description', 'Test notification from Flowtriq'),
                 origin='flowtriq',
                 event_type='flowtriqAlert',
                 raw_data=str(payload)
@@ -87,8 +87,10 @@ class FlowtriqWebhook(WebhookBase):
         event = 'DDoS_{}'.format(attack_family)
 
         # Build descriptive text
-        peak_pps_fmt = incident.get('peak_pps_fmt', str(incident.get('peak_pps', 0)))
-        peak_bps_fmt = incident.get('peak_bps_fmt', str(incident.get('peak_bps', 0)))
+        peak_pps_fmt = incident.get(
+            'peak_pps_fmt', str(incident.get('peak_pps', 0)))
+        peak_bps_fmt = incident.get(
+            'peak_bps_fmt', str(incident.get('peak_bps', 0)))
         source_count = incident.get('source_ip_count', 0)
 
         if event_type == 'attack_end':
