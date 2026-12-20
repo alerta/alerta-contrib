@@ -107,7 +107,7 @@ class FalcoWebhookTestCase(unittest.TestCase):
         # ack with missing fields
         response = self.client.post('/webhooks/falco', data=payload_invalidcmd,
                                     content_type='application/json', headers=self.headers)
-        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.status_code, 400)
         data = json.loads(response.data.decode('utf-8'))
 
         # ack
@@ -115,3 +115,4 @@ class FalcoWebhookTestCase(unittest.TestCase):
             '/webhooks/falco', data=payload_cmd, content_type='application/json', headers=self.headers)
         self.assertEqual(response.status_code, 201)
         data = json.loads(response.data.decode('utf-8'))
+        self.assertCountEqual(data['alert']['tags'], ['T1059', 'container', 'maturity_stable', 'mitre_execution', 'shell'])

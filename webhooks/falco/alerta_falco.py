@@ -9,7 +9,7 @@ class FalcoWebhook(WebhookBase):
     Falco webhook
     """
 
-    def incoming(self, query_string, payload):
+    def incoming(self, path, query_string, payload):
 
         additional_tags = []
         additional_attributes = {}
@@ -27,6 +27,8 @@ class FalcoWebhook(WebhookBase):
         for field in expected_fields:
             if field not in payload:
                 raise Exception(f'{field} not found in payload')
+        if not isinstance(payload['output_fields'], dict):
+            raise ValueError('output_fields must be an object')
         expected_fields_in_outputfields = ['environment']
         for field in expected_fields_in_outputfields:
             if field not in payload['output_fields']:
@@ -76,9 +78,8 @@ class FalcoWebhook(WebhookBase):
         # tags
         tags = []
         if 'tags' in payload and isinstance(payload['tags'], list):
-            tags = additional_tags.extend(payload['tags'])
-        else:
-            tags = additional_tags
+            additional_tags.extend(payload['tags'])
+        tags = additional_tags
 
         # group
         #

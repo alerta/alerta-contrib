@@ -45,7 +45,6 @@ helm install falco -n falco --set driver.kind=modern_ebpf --set tty=true falcose
 --set falcosidekick.config.webhook.minimumpriority=notice \
 --set falcosidekick.config.webhook.customHeaders="X-Api-Key: <alerta-api-key-here>" \
 --set falcosidekick.config.webhook.mutualtls=false \
---set falcosidekick.config.webhook.checkcert=false \
 --set falcosidekick.config.customfields="environment:Development"
 ```
 
