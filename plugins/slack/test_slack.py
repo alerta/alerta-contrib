@@ -2,8 +2,10 @@ import contextlib
 import json
 import os
 import unittest
+from unittest.mock import patch
 
 from alerta.app import create_app, plugins
+from alerta.models.alert import Alert
 from alerta_slack import ServiceIntegration
 
 
@@ -70,8 +72,62 @@ class SlackPluginTestCase(unittest.TestCase):
                 'tags': []
             }
 
-            response = self.client.post('/alert', data=json.dumps(self.alert), headers={'Content-type': 'application/json'})
+            response = self.client.post(
+                '/alert', data=json.dumps(self.alert), headers={'Content-type': 'application/json'})
             self.assertEqual(response.status_code, 201)
             data = json.loads(response.data.decode('utf-8'))
             self.assertEqual(data['status'], 'ok')
-            self.assertRegex(data['id'], '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
+            self.assertRegex(
+                data['id'], '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
+
+
+class SlackRoutingTestCase(unittest.TestCase):
+
+    def setUp(self):
+        self.plugin = ServiceIntegration()
+        self.config = {
+            'SLACK_WEBHOOK_URL': 'https://hooks.slack.com/services/T0/B0/X',
+            'SLACK_CHANNEL': '#alerts'
+        }
+
+    @staticmethod
+    def make_alert(severity, **kwargs):
+        return Alert(resource='net5', event='node_down',
+                     environment='Production', service=['Network'],
+                     severity=severity, timeout=86400, **kwargs)
+
+    def post_count(self, alert):
+        with patch('alerta_slack.requests.post') as post:
+            self.plugin.post_receive(alert, config=self.config)
+            return post.call_count
+
+    def channel(self, alert):
+        payload = self.plugin._slack_prepare_payload(alert, config=self.config)
+        return payload['channel']
+
+    def test_recovery_is_sent(self):
+        alert = self.make_alert('normal', status='closed',
+                                previous_severity='critical')
+        self.assertEqual(self.post_count(alert), 1)
+
+    def test_recovery_never_notified_is_not_sent(self):
+        alert = self.make_alert('normal', status='closed',
+                                previous_severity='indeterminate')
+        self.assertEqual(self.post_count(alert), 0)
+
+    def test_channel_attribute_ignored_by_default(self):
+        alert = self.make_alert('critical', status='open',
+                                attributes={'slack-channel': '#other'})
+        self.assertEqual(self.channel(alert), '#alerts')
+
+    def test_channel_attribute_overrides_when_configured(self):
+        self.config['SLACK_CHANNEL_ATTRIBUTE'] = 'slack-channel'
+        alert = self.make_alert('critical', status='open',
+                                attributes={'slack-channel': '#other'})
+        self.assertEqual(self.channel(alert), '#other')
+
+    def test_channel_attribute_not_string_is_ignored(self):
+        self.config['SLACK_CHANNEL_ATTRIBUTE'] = 'slack-channel'
+        alert = self.make_alert('critical', status='open',
+                                attributes={'slack-channel': ['#other']})
+        self.assertEqual(self.channel(alert), '#alerts')

@@ -45,6 +45,7 @@ SLACK_CHANNEL_ENV_MAP = { 'Production' : '#alert-prod' } # Default=None (optiona
 SLACK_CHANNEL_EVENT_MAP = { 'Node offline' : '#critical-alerts' } # Default=None (optional) Allow specifying a channel on a per-event basis. SLACK_CHANNEL is used as a default value.
 SLACK_CHANNEL_SEVERITY_MAP = { 'critical' : '#critical-alerts', 'informational': '#noisy-feed' } # Default=None (optional) Allow specifying a channel on a per-severity basis. SLACK_CHANNEL is used as a default value.
 SLACK_CHANNEL_MAP = { 'Production' : { 'critical' : '#prod-alerts' } } # Default=None (optional) Allow specifying a channel on both a per-environment and per-severity basis. SLACK_CHANNEL is used as a default value.
+SLACK_CHANNEL_ATTRIBUTE = 'slack-channel' # Default=None (optional) Name of an alert attribute whose value overrides all channel mappings. Alert senders can then post to any channel the webhook or token can reach.
 
 ICON_EMOJI = '' # default None
 ALERTA_USERNAME = '' # default alerta
@@ -115,8 +116,8 @@ SLACK_PAYLOAD = {
 
 Slack Apps API
 --------------
-To use the Slack "Apps" API instead of an Incoming Webhook, create an application and 
-obtain its OAuth token.  Use that to set ```SLACK_TOKEN``` and specify the 
+To use the Slack "Apps" API instead of an Incoming Webhook, create an application and
+obtain its OAuth token.  Use that to set ```SLACK_TOKEN``` and specify the
 URL endpoint to the new API entrypoint this way:
 
 ```python
@@ -125,6 +126,18 @@ SLACK_TOKEN = 'xoxp-903711738716-407999999999-433333333331-a84444444448888888882
 ```
 
 Ensure SLACK_CHANNEL is set for the default channel for alerts.  You may still use SLACK_CHANNEL_ENV_MAP.
+
+
+Zulip Compatibility
+-------------------
+
+Zulip's `Slack-compatible incoming webhook <https://zulip.com/integrations/doc/slack_incoming>`_
+works with this plugin. Set ``SLACK_WEBHOOK_URL`` to your Zulip endpoint::
+
+    SLACK_WEBHOOK_URL = 'https://DOMAINNAME/api/v1/external/slack_incoming?api_key=API_KEY&stream=STREAM_NAME&topic=TOPIC'
+
+Zulip uses **streams** (similar to Slack channels) and requires a **topic** for
+message threading -- both are specified as query parameters in the webhook URL.
 
 
 References
