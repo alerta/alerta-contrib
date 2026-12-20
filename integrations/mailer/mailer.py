@@ -12,6 +12,7 @@ import socket
 import sys
 import threading
 import time
+import traceback
 from configparser import RawConfigParser
 from email.header import Header
 from email.mime.multipart import MIMEMultipart
@@ -195,6 +196,9 @@ class MailSender(threading.Thread):
                         del on_hold[alertid]
                     except KeyError:
                         continue
+                else:
+                    LOG.debug('Holding alert %s for another %.0f seconds',
+                              alertid, hold_time - time.time())
 
             if keep_alive >= 10:
                 try:
@@ -213,16 +217,16 @@ class MailSender(threading.Thread):
         its provided value considering its type
         '''
         if isinstance(value, list):
-            LOG.debug('%s is a list, at least one item must match %s',
+            LOG.debug('%r is a list, at least one item must match %r',
                       value, regex)
             for item in value:
                 if re.match(regex, item) is not None:
-                    LOG.debug('Regex %s matches item %s', regex, item)
+                    LOG.debug('Regex %r matches item %r', regex, item)
                     return True
-            LOG.debug('Regex %s matches nothing', regex)
+            LOG.debug('Regex %r matches nothing', regex)
             return False
         elif isinstance(value, str):  # pylint: disable=undefined-variable
-            LOG.debug('Trying to match %s to %s',
+            LOG.debug('Trying to match %r to %r',
                       value, regex)
             return re.search(regex, value) is not None
         LOG.warning('Field type is not supported')
@@ -248,24 +252,29 @@ class MailSender(threading.Thread):
                                     field['field'])
                         break
                     if self._rule_matches(field['regex'], value):
+                        LOG.debug('Rule field %r matches', field)
                         is_matching = True
                     else:
+                        LOG.debug('Rule field %r does not match', field)
                         is_matching = False
                         break
                 if is_matching:
                     # Add up any new contacts
-                    new_contacts = [x.strip() for x in rule['contacts']
-                                    if x.strip() not in contacts]
-                    if len(new_contacts) > 0:
-                        if not rule.get('exclude', False):
+                    rule_contacts = [x.strip() for x in rule['contacts']]
+                    new_contacts = [c for c in rule_contacts
+                                    if c not in contacts]
+
+                    exclude = rule.get('exclude', False)
+                    if not exclude:
+                        if len(new_contacts) > 0:
                             LOG.debug('Extending contact to include %s' % (
                                 new_contacts))
                             contacts.extend(new_contacts)
-                        else:
-                            LOG.info('Clearing initial list of contacts and'
-                                     ' adding for this rule only')
-                            del contacts[:]
-                            contacts.extend(new_contacts)
+                    else:
+                        LOG.info('Clearing initial list of contacts and'
+                                 ' adding for this rule only')
+                        del contacts[:]
+                        contacts.extend(rule_contacts)
 
         # Don't loose time (and try to send an email) if there is no contact...
         if not contacts:
@@ -519,14 +528,19 @@ def main():
     # Registering action for SIGTERM signal handling
     signal.signal(signal.SIGTERM, on_sigterm)
 
+    def exit_on_thread_error(args):
+        traceback.print_exception(
+            args.exc_type, args.exc_value, args.exc_traceback)
+        sys.stderr.flush()
+        os._exit(1)
+
+    threading.excepthook = exit_on_thread_error
+
     try:
         mailer = MailSender()
         mailer.start()
     except (SystemExit, KeyboardInterrupt):
         sys.exit(0)
-    except Exception as e:
-        print(str(e))
-        sys.exit(1)
 
     from kombu.utils.debug import setup_logging
     loginfo = 'DEBUG' if OPTIONS['debug'] else 'INFO'
@@ -540,9 +554,6 @@ def main():
             mailer.should_stop = True
             mailer.join()
             sys.exit(0)
-        except Exception as e:
-            print(str(e))
-            sys.exit(1)
 
 
 if __name__ == '__main__':

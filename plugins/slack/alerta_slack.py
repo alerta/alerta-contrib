@@ -56,6 +56,9 @@ try:
 except Exception:
     SLACK_SEVERITY_FILTER = app.config.get('SLACK_SEVERITY_FILTER', list())
 
+SLACK_PREVIOUS_SEVERITY_FILTER = list(SLACK_SEVERITY_FILTER) + [
+    app.config.get('DEFAULT_PREVIOUS_SEVERITY') or 'indeterminate']
+
 SLACK_SEND_ON_ACK = os.environ.get(
     'SLACK_SEND_ON_ACK') or app.config.get('SLACK_SEND_ON_ACK', False)
 SLACK_SEVERITY_MAP = app.config.get('SLACK_SEVERITY_MAP', {})
@@ -80,6 +83,10 @@ class ServiceIntegration(PluginBase):
         # override user-defined severities
         self._severities = SLACK_DEFAULT_SEVERITY_MAP
         self._severities.update(SLACK_SEVERITY_MAP)
+
+        LOG.info('Filtered severities: %s', SLACK_SEVERITY_FILTER)
+        LOG.info('Filtered previous severities on recovery: %s',
+                 SLACK_PREVIOUS_SEVERITY_FILTER)
 
         super().__init__(name)
 
@@ -115,6 +122,8 @@ class ServiceIntegration(PluginBase):
         DASHBOARD_URL = self.get_config(
             'DASHBOARD_URL', default='', type=str, **kwargs)
         SLACK_TOKEN = self.get_config('SLACK_TOKEN', type=str, **kwargs)
+        SLACK_CHANNEL_ATTRIBUTE = self.get_config(
+            'SLACK_CHANNEL_ATTRIBUTE', type=str, **kwargs)
         if SLACK_TOKEN:
             SLACK_HEADERS['Authorization'] = 'Bearer ' + SLACK_TOKEN
 
@@ -143,6 +152,12 @@ class ServiceIntegration(PluginBase):
             LOG.debug('Found env-severity mapping. Channel: %s' % channel)
         else:
             LOG.debug('No env-severity mapping. Channel: %s' % channel)
+        if SLACK_CHANNEL_ATTRIBUTE:
+            attr_channel = alert.attributes.get(SLACK_CHANNEL_ATTRIBUTE)
+            if attr_channel and isinstance(attr_channel, str):
+                channel = attr_channel
+                LOG.debug('Found %s attribute. Channel: %s',
+                          SLACK_CHANNEL_ATTRIBUTE, channel)
 
         templateVars = {
             'alert': alert,
@@ -210,8 +225,8 @@ class ServiceIntegration(PluginBase):
                 'Alert severity %s is included in SLACK_SEVERITY_FILTER list, thus it will not be forwarded to Slack.' % alert.severity)
             return
 
-        if alert.severity in ['ok', 'normal', 'cleared', app.config.get('DEFAULT_NORMAL_SEVERITY')] and alert.previous_severity in SLACK_SEVERITY_FILTER:
-            LOG.debug('Alert severity is {} but previous_severity was {} (included in SLACK_SEVERITY_FILTER list), thus it will not be forwarded to Slack.'.format(
+        if alert.severity in ['ok', 'normal', 'cleared', app.config.get('DEFAULT_NORMAL_SEVERITY')] and alert.previous_severity in SLACK_PREVIOUS_SEVERITY_FILTER:
+            LOG.debug('Alert severity is {} but previous_severity was {} (filtered or never notified), thus it will not be forwarded to Slack.'.format(
                 alert.severity, alert.previous_severity))
             return
 
