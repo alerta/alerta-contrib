@@ -45,6 +45,7 @@ SLACK_CHANNEL_ENV_MAP = { 'Production' : '#alert-prod' } # Default=None (optiona
 SLACK_CHANNEL_EVENT_MAP = { 'Node offline' : '#critical-alerts' } # Default=None (optional) Allow specifying a channel on a per-event basis. SLACK_CHANNEL is used as a default value.
 SLACK_CHANNEL_SEVERITY_MAP = { 'critical' : '#critical-alerts', 'informational': '#noisy-feed' } # Default=None (optional) Allow specifying a channel on a per-severity basis. SLACK_CHANNEL is used as a default value.
 SLACK_CHANNEL_MAP = { 'Production' : { 'critical' : '#prod-alerts' } } # Default=None (optional) Allow specifying a channel on both a per-environment and per-severity basis. SLACK_CHANNEL is used as a default value.
+SLACK_CHANNEL_ATTRIBUTE = 'slack-channel' # Default=None (optional) Name of an alert attribute whose value overrides all channel mappings. Alert senders can then post to any channel the webhook or token can reach.
 
 ICON_EMOJI = '' # default None
 ALERTA_USERNAME = '' # default alerta
