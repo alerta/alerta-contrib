@@ -1,4 +1,3 @@
-from flask import request
 from alerta.models.alert import Alert
 from alerta.webhooks import WebhookBase
 import os
@@ -6,10 +5,13 @@ import logging
 
 LOG = logging.getLogger('alerta.webhooks.gcp')
 
+
 class GoogleCloudPlatformWebhook(WebhookBase):
 
-    def incoming(self, query_string, payload):
-        gcp_alert = payload['incident']
+    def incoming(self, path, query_string, payload):
+        gcp_alert = payload.get('incident') if isinstance(payload, dict) else None
+        if not isinstance(gcp_alert, dict):
+            raise ValueError('No incident in GCP webhook payload')
 
         if gcp_alert['state'].lower() == 'closed':
             severity = 'normal'
@@ -19,7 +21,7 @@ class GoogleCloudPlatformWebhook(WebhookBase):
         value = "N/A"
         try:
             value = gcp_alert['observed_value']
-        except:
+        except KeyError:
             LOG.error("Unable to real alert observed_value")
 
         attributes = {

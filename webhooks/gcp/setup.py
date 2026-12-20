@@ -17,7 +17,7 @@ setup(
     zip_safe=True,
     entry_points={
         'alerta.webhooks': [
-          'gcp = alerta_gcp:GoogleCloudPlatformWebhook'
+            'gcp = alerta_gcp:GoogleCloudPlatformWebhook'
         ]
     }
 )
