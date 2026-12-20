@@ -115,4 +115,5 @@ class FalcoWebhookTestCase(unittest.TestCase):
             '/webhooks/falco', data=payload_cmd, content_type='application/json', headers=self.headers)
         self.assertEqual(response.status_code, 201)
         data = json.loads(response.data.decode('utf-8'))
-        self.assertCountEqual(data['alert']['tags'], ['T1059', 'container', 'maturity_stable', 'mitre_execution', 'shell'])
+        self.assertCountEqual(data['alert']['tags'], [
+                              'T1059', 'container', 'maturity_stable', 'mitre_execution', 'shell'])
