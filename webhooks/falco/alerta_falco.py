@@ -1,7 +1,7 @@
-from flask import current_app
 from alerta.app import alarm_model
 from alerta.models.alert import Alert
 from alerta.webhooks import WebhookBase
+from flask import current_app
 
 
 class FalcoWebhook(WebhookBase):
