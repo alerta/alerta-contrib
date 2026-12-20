@@ -1,6 +1,6 @@
+import json
 import logging
 import os
-import json
 
 from alerta.plugins import PluginBase
 
@@ -14,18 +14,22 @@ LOG = logging.getLogger('alerta.plugins.remapper')
 # Try loading the mapping rules via environment variables first
 try:
     # The environment variable must be a string formatted as follows:
-    #   REMAPPER_MAPPING_RULES="{ \"text\": \"service\", \"resource\": \"attributes.namespace\" }"
+    #   REMAPPER_MAPPING_RULES="{ \"text\": \"group\", \"resource\": \"attributes.namespace\" }"
     LOG.debug('Trying to load remapper config in JSON format')
-    REMAPPER_MAPPING_RULES = json.loads(os.environ.get('REMAPPER_MAPPING_RULES'))
+    REMAPPER_MAPPING_RULES = json.loads(
+        os.environ.get('REMAPPER_MAPPING_RULES'))
 except Exception:
     # Otherwise, we'll try grabbing the mapping rules from the application config
     # which must be passed in dictionary format, for instance:
     #   REMAPPER_MAPPING_RULES = {
-    #       "text": "service",
+    #       "text": "group",
     #       "resource": "attributes.namespace"
     #   }
     LOG.debug('Attempting to load remapper config via app config')
     REMAPPER_MAPPING_RULES = app.config.get('REMAPPER_MAPPING_RULES', dict())
+
+if isinstance(REMAPPER_MAPPING_RULES, str):
+    REMAPPER_MAPPING_RULES = json.loads(REMAPPER_MAPPING_RULES)
 
 
 class RemapAlert(PluginBase):

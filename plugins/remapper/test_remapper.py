@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import patch
-import os
 
 from alerta.models.alert import Alert
 from alerta_remapper import RemapAlert
+
 
 class RemapperPluginTestCase(unittest.TestCase):
 
@@ -35,7 +35,7 @@ class RemapperPluginTestCase(unittest.TestCase):
     # IMPORTANT: we are actually patching the module variable, which skips the actual init logic
     # that it's done for it. As a result, this approach works for testing the method that relies
     # on said module variable, but fails to test the init logic associated to it.
-    @patch('alerta_remapper.REMAPPER_MAPPING_RULES', new={ "text": "customer", "service": "group" })
+    @patch('alerta_remapper.REMAPPER_MAPPING_RULES', new={'text': 'customer', 'service': 'group'})
     def test_simple_properties_mapping(self):
         remapper = RemapAlert()
         result = remapper.pre_receive(self.alert)
@@ -43,11 +43,12 @@ class RemapperPluginTestCase(unittest.TestCase):
         self.assertEqual(result.service, self.alert.group)
 
     # IMPORTANT: same comment as in the test case above.
-    @patch('alerta_remapper.REMAPPER_MAPPING_RULES', new={ "resource": "attributes.namespace" })
+    @patch('alerta_remapper.REMAPPER_MAPPING_RULES', new={'resource': 'attributes.namespace'})
     def test_nested_properties_mapping(self):
         remapper = RemapAlert()
         result = remapper.pre_receive(self.alert)
         self.assertEqual(result.resource, self.alert.attributes['namespace'])
 
-if __name__ == "__main__":
+
+if __name__ == '__main__':
     unittest.main()

@@ -36,23 +36,25 @@ Then configure the mapping rules as shown in the examples section below.
 
 ```python
 PLUGINS = ['enhance', 'remapper']
-REMAPPER_MAPPING_RULES = "{ \"text\": \"service\", \"resource\": \"attributes.namespace\" }"
+REMAPPER_MAPPING_RULES = "{ \"text\": \"group\", \"resource\": \"attributes.namespace\" }"
 ```
 
 In the example above you can see the `REMAPPER_MAPPING_RULES` environment
 variable which is used to defines a dictionary in JSON string format. Such
 dictionary defines the following key-value pairs:
 
-* "text": "service"
+* "text": "group"
 * "resource": "attributes.namespace"
 
 Each "key" will be target alert field, and each "value" will be the source
 alert field. The plugin will try to get the value of the source alert field
-in order to store it in the source alert field.
+in order to store it in the target alert field. Source and target must be the
+same type: `service` and `tags` are lists, `attributes` is a dictionary and
+the other fields are strings.
 So, in the example above, after the plugin has processed the alert, you
 should see the following outcome:
 
-* `alert.text` should store the value of `alert.service`
+* `alert.text` should store the value of `alert.group`
 * `alert.resource` should store the value of `alert.attributes['namespace']`
 
 Copyright (c) 2024 OJ. Available under the MIT License.
