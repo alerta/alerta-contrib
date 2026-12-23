@@ -40,6 +40,7 @@ Plugins
   * [Cachet](plugins/cachet)
   * [DingTalk](plugins/dingtalk)
   * [Enhance](plugins/enhance)
+  * [Escalate Repeats](plugins/escalate-repeats)
   * [Forward](plugins/forward)
   * [GeoIP](plugins/geoip)
   * [Google Cloud Pub/Sub](plugins/pubsub)
