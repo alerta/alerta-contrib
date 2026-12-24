@@ -43,12 +43,12 @@ class SendSMSMessage(PluginBase):
             LOG.debug('Twilio SMS: Send message from {}, to {}'.format(
                 TWILIO_FROM_NUMBER, twilio_to))
             try:
-                message = client.messages.create(
+                sms = client.messages.create(
                     body=message, to=twilio_to, from_=TWILIO_FROM_NUMBER)
             except TwilioRestException as e:
                 LOG.error('Twilio SMS: ERROR - {}'.format(str(e)))
             else:
-                LOG.info('Twilio SMS: Message ID: %s', message.sid)
+                LOG.info('Twilio SMS: Message ID: %s', sms.sid)
 
     def status_change(self, alert, status, text):
         return
