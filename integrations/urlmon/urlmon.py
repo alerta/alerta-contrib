@@ -10,7 +10,8 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler as BHRH
-from urllib.error import URLError  # pylint: disable=no-name-in-module
+from urllib.error import HTTPError  # pylint: disable=no-name-in-module
+from urllib.error import URLError
 from urllib.parse import urlparse  # pylint: disable=no-name-in-module
 from urllib.request import (  # pylint: disable=no-name-in-module
     HTTPBasicAuthHandler, ProxyHandler, Request, build_opener, install_opener,
@@ -58,6 +59,15 @@ SSL_DAYS_PANIC = 7
 LOG = logging.getLogger('alerta.urlmon')
 logging.basicConfig(
     format='%(asctime)s - %(name)s: %(levelname)s - %(message)s', level=logging.DEBUG)
+
+
+def decode_body(response):
+    body = response.read()
+    charset = response.headers.get_content_charset() or 'utf-8'
+    try:
+        return body.decode(charset, 'replace')
+    except LookupError:  # unknown charset
+        return body.decode('utf-8', 'replace')
 
 
 class WorkerThread(threading.Thread):
@@ -349,24 +359,23 @@ class WorkerThread(threading.Thread):
 
             try:
                 if post:
-                    req = Request(url, json.dumps(post), headers=headers)
+                    req = Request(url, json.dumps(
+                        post).encode('utf-8'), headers=headers)
                 else:
                     req = Request(url, headers=headers)
-                response = urlopen(req, None, MAX_TIMEOUT)
+                try:
+                    response = urlopen(req, None, MAX_TIMEOUT)
+                except HTTPError as e:
+                    response = e  # 4xx and 5xx are responses too
+                body = decode_body(response)
+                status = response.getcode()
             except ValueError as e:
                 LOG.error('Request failed: %s' % e)
             except URLError as e:
-                if hasattr(e, 'reason'):
-                    reason = str(e.reason)
-                    status = None
-                elif hasattr(e, 'code'):
-                    reason = None
-                    status = e.code  # pylint: disable=no-member
+                reason = str(e.reason)
+                status = None
             except Exception as e:
                 LOG.warning('Unexpected error: %s' % e)
-            else:
-                status = response.getcode()
-                body = response.read()
 
             rtt = int((time.time() - start) * 1000)  # round-trip time
 
