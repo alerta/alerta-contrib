@@ -10,8 +10,8 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler as BHRH
-from urllib.error import (HTTPError,  # pylint: disable=no-name-in-module
-                          URLError)
+from urllib.error import HTTPError  # pylint: disable=no-name-in-module
+from urllib.error import URLError
 from urllib.parse import urlparse  # pylint: disable=no-name-in-module
 from urllib.request import (  # pylint: disable=no-name-in-module
     HTTPBasicAuthHandler, ProxyHandler, Request, build_opener, install_opener,
